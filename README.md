@@ -17,6 +17,8 @@ There's no single right answer. We care more about how you figure things out tha
 
 ## Setup
 
+**Start by making your own copy:** click **Use this template** at the top of this page, then clone your copy. Don't fork this repo, and don't push to it.
+
 You need Node 20 or newer and an API key from any of Google, OpenAI, or Anthropic.
 
 ```bash
