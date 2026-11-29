@@ -43,7 +43,7 @@ Use Claude Code, Cursor, or any other AI tool you like. We expect you to. Just c
 
 ## Rules
 
-- **Plan for about 5 hours of real work.** You have 7 days, but please don't spend a week on this. If you run out of time, tell us what you'd do next.
+- **Plan for about 5 hours of real work.** You have 4 days, so you don't need to do it all in one sitting. If you run out of time, tell us what you'd do next.
 - **Keep `gradeAnswer` in `src/grader.ts` with the same name, inputs, and output.** We'll run your grader on student answers you haven't seen. If it only works well on these 60, we'll see it.
 - **Don't edit the data files.** If you think something in the data is wrong, say so in your report instead.
 
