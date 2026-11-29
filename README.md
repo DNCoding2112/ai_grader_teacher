@@ -29,7 +29,7 @@ npm run grade -- q1 "a hash function turns the key into an index"
 npm run eval            # grades all 60 answers once
 ```
 
-**Use the Gemini API.** The Flash Lite model set in `.env.example` is almost free, and you don't need a bigger model to do well. If that model name has been retired, use the closest current one.
+**Use the Gemini API.** Any Gemini model is fine, and it's almost free. Set the one you want in `.env`.
 
 ## What to do
 
