@@ -19,7 +19,7 @@ There's no single right answer. We care more about how you figure things out tha
 
 **Start by making your own copy:** click **Use this template** at the top of this page, then clone your copy. Don't fork this repo, and don't push to it.
 
-You need Node 20 or newer and an API key from any of Google, OpenAI, or Anthropic.
+You need Node 20 or newer and a Gemini API key. Get one for free from Google AI Studio: https://aistudio.google.com/apikey
 
 ```bash
 npm install
@@ -29,7 +29,7 @@ npm run grade -- q1 "a hash function turns the key into an index"
 npm run eval            # grades all 60 answers once
 ```
 
-**About cost:** free tiers can be very limited. Some only allow about 20 requests a day, and one full run here is 60 requests. A small model like Gemini Flash Lite or GPT mini costs well under a dollar for this whole assignment. You don't need a big model to do well. If a model name in `.env.example` has been retired, use the closest current one.
+**Use the Gemini API.** The Flash Lite model set in `.env.example` is almost free, and you don't need a bigger model to do well. If that model name has been retired, use the closest current one.
 
 ## What to do
 
