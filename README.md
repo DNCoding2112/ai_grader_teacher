@@ -47,9 +47,9 @@ Use Claude Code, Cursor, or any other AI tool you like. We expect you to. Just c
 
 ## What to send us
 
-Submit these through your candidate page:
+Email all of these to **patelharshil@scholera-inc.com** in one email, with the subject `Applied AI take-home: <your name>`:
 
-1. **A link to your repo.** Make it public, or add us as collaborators. Keep your commit history; we read it.
+1. **A link to your repo.** Make it public, and keep your commit history; we read it.
 2. **A short `REPORT.md`** in the repo, one page at most. Your numbers, what went wrong, what you changed, and your call. Bullet points are fine.
 3. **A demo video**, described below.
 
@@ -68,7 +68,7 @@ Cover these, in this order:
 5. **One thing your AI tool got wrong (45 sec).** Show the commit or the code. How did you notice?
 6. **Your call (30 sec).** Would you let a professor turn this on tomorrow? Yes or no, and why.
 
-Upload it anywhere we can watch without signing in, like Loom, unlisted YouTube, or Google Drive with link sharing on.
+Upload it anywhere we can watch without signing in, like Loom, unlisted YouTube, or Google Drive with link sharing on, and put the link in your email to patelharshil@scholera-inc.com.
 
 ## Questions
 
