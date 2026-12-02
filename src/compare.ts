@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { loadAnswers, loadQuestions, type StudentAnswer } from "./data";
 import { baselineGradeDetailed } from "./baseline-grader";
 import { gradeAnswerDetailed } from "./grader";
@@ -21,6 +21,7 @@ const set = arg("set", "dev");
 const votes = Number(arg("votes", "1"));
 const only = arg("only", "both");
 const concurrency = Number(arg("concurrency", "2"));
+const delayMs = Number(arg("delay", "0")); // pause after each call, to stay under a requests-per-minute limit
 const modelSpec = process.env.MODEL ?? "google:gemini-2.5-flash-lite";
 const modelId = modelSpec.split(":").slice(1).join(":");
 const price = PRICES[modelId];
@@ -43,6 +44,25 @@ async function pool<T, R>(items: T[], n: number, fn: (x: T) => Promise<R>): Prom
   );
   process.stdout.write("\n");
   return out;
+}
+
+
+// Resume cache: successful grades are saved, so a re-run after a quota error only repeats the failures.
+const CACHE = "results/cache.json";
+const cache: Record<string, Row> = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, "utf8")) : {};
+function cachedPool(kind: "base" | "new", fn: (a: StudentAnswer) => Promise<Row>): Promise<Row[]> {
+  return pool(answers, concurrency, async (a) => {
+    const key = `${kind}|${modelSpec}|v${kind === "new" ? votes : 1}|${a.id}|${a.answer.length}`;
+    if (cache[key]) return cache[key];
+    const row = await fn(a);
+    if (row.ai !== null) {
+      cache[key] = row;
+      mkdirSync("results", { recursive: true });
+      writeFileSync(CACHE, JSON.stringify(cache));
+    }
+    if (delayMs) await new Promise((r) => setTimeout(r, delayMs));
+    return row;
+  });
 }
 
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
@@ -68,7 +88,7 @@ type Row = {
 
 async function runBaseline(): Promise<Row[]> {
   console.log(`Baseline grader on ${answers.length} answers (${set})`);
-  return pool(answers, concurrency, async (a) => {
+  return cachedPool("base", async (a) => {
     const q = questions.find((x) => x.id === a.questionId)!;
     try {
       const r = await baselineGradeDetailed(q, a.answer);
@@ -81,7 +101,7 @@ async function runBaseline(): Promise<Row[]> {
 
 async function runNew(): Promise<Row[]> {
   console.log(`Current grader on ${answers.length} answers (${set}), votes=${votes}`);
-  return pool(answers, concurrency, async (a) => {
+  return cachedPool("new", async (a) => {
     const q = questions.find((x) => x.id === a.questionId)!;
     const { details, telemetry } = await gradeAnswerDetailed(q, a.answer, { votes });
     return { id: a.id, questionId: a.questionId, professor: a.professorScore, ai: details.score, needsReview: details.needsReview, reviewReasons: details.reviewReasons, latencyMs: telemetry.latencyMs, inputTokens: telemetry.inputTokens, outputTokens: telemetry.outputTokens, calls: telemetry.calls, note: details.score === null ? details.reviewReasons.join('; ') : details.reasoning };

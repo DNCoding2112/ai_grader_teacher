@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "compare": "tsx src/compare.ts",
-    "report": "tsx src/report.ts"
+    "report": "tsx src/report.ts",
+    "seed-cache": "tsx src/seed-cache.ts"
   },
   "engines": {
     "node": ">=20"
