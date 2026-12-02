@@ -20,7 +20,7 @@ function arg(name: string, fallback: string): string {
 const set = arg("set", "dev");
 const votes = Number(arg("votes", "1"));
 const only = arg("only", "both");
-const concurrency = Number(arg("concurrency", "4"));
+const concurrency = Number(arg("concurrency", "2"));
 const modelSpec = process.env.MODEL ?? "google:gemini-2.5-flash-lite";
 const modelId = modelSpec.split(":").slice(1).join(":");
 const price = PRICES[modelId];
@@ -84,7 +84,7 @@ async function runNew(): Promise<Row[]> {
   return pool(answers, concurrency, async (a) => {
     const q = questions.find((x) => x.id === a.questionId)!;
     const { details, telemetry } = await gradeAnswerDetailed(q, a.answer, { votes });
-    return { id: a.id, questionId: a.questionId, professor: a.professorScore, ai: details.score, needsReview: details.needsReview, reviewReasons: details.reviewReasons, latencyMs: telemetry.latencyMs, inputTokens: telemetry.inputTokens, outputTokens: telemetry.outputTokens, calls: telemetry.calls, note: details.reasoning };
+    return { id: a.id, questionId: a.questionId, professor: a.professorScore, ai: details.score, needsReview: details.needsReview, reviewReasons: details.reviewReasons, latencyMs: telemetry.latencyMs, inputTokens: telemetry.inputTokens, outputTokens: telemetry.outputTokens, calls: telemetry.calls, note: details.score === null ? details.reviewReasons.join('; ') : details.reasoning };
   });
 }
 
@@ -115,15 +115,43 @@ function report(name: string, rows: Row[]) {
   return m;
 }
 
+
+// Fail fast with the real error instead of 60 silent nulls (wrong MODEL id, bad key, no quota...).
+async function preflight() {
+  const q = questions[0];
+  const { details } = await gradeAnswerDetailed(q, "The hash function turns the key into an index so lookup jumps straight to the slot.");
+  if (details.score === null) {
+    console.error(`\nPreflight failed. The model call did not work, so a full run would be meaningless.\nModel: ${modelSpec}\nReason: ${details.reviewReasons.join("; ")}\n\nCheck MODEL in .env (try google:gemini-2.5-flash-lite), your API key, and your quota.`);
+    process.exit(1);
+  }
+  console.log(`Preflight OK (${modelSpec}).`);
+}
+
+function errorSummary(name: string, rows: Row[]) {
+  const failed = rows.filter((r) => r.ai === null && r.note);
+  if (failed.length === 0) return;
+  const counts = new Map<string, number>();
+  for (const r of failed) {
+    const k = r.note.replace(/\s+/g, " ").slice(0, 200);
+    counts.set(k, (counts.get(k) ?? 0) + 1);
+  }
+  console.log(`\n${name}: ${failed.length}/${rows.length} calls produced no score. Reasons:`);
+  for (const [k, n] of [...counts].sort((a, b) => b[1] - a[1]).slice(0, 5)) console.log(`  ${n}x ${k}`);
+}
+
+await preflight();
+
 const out: Record<string, unknown> = { set, votes, model: modelSpec, at: new Date().toISOString() };
 
 if (only !== "new") {
   const rows = await runBaseline();
   out.baseline = { metrics: report("BASELINE", rows), rows };
+  errorSummary("BASELINE", rows);
 }
 if (only !== "baseline") {
   const rows = await runNew();
   out.current = { metrics: report(`CURRENT (votes=${votes})`, rows), rows };
+  errorSummary("CURRENT", rows);
   const flagged = rows.filter((r) => r.needsReview).length;
   const sel = selective(rows);
   console.log(`\nReview routing: ${flagged}/${rows.length} flagged for the professor.`);

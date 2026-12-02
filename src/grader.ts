@@ -164,7 +164,8 @@ async function sampleOnce(question: Question, rubric: QuestionRubric, answer: st
     prompt: buildPrompt(question, rubric, answer),
     output: Output.object({ schema: verdictSchema }),
     temperature,
-    maxRetries: 3,
+    maxRetries: 2,
+    abortSignal: AbortSignal.timeout(60_000), // a hung call must not stall a whole run
   });
   return { verdict: output as Verdict, inputTokens: usage?.inputTokens ?? 0, outputTokens: usage?.outputTokens ?? 0 };
 }
