@@ -75,3 +75,18 @@ Upload it anywhere we can watch without signing in, like Loom, unlisted YouTube,
 ## Questions
 
 If something here is unclear, make a reasonable choice, write it down in your report, and keep going.
+
+---
+
+## Candidate notes (added by me)
+
+See `REPORT.md` for the findings and my call. Extra scripts:
+
+```
+npm run compare                          # original vs new grader on the 60 answers (metrics, cost, latency)
+npm run compare -- --set holdout         # my 30 extra answers (eval/holdout.jsonl, labelled by me, not the professor)
+npm run compare -- --only new --votes 3  # self-consistency sampling
+npm run report                           # markdown tables from results/ for REPORT.md
+```
+
+`src/baseline-grader.ts` is the starter grader, untouched, so before/after run through the same harness.
